@@ -1,0 +1,1555 @@
+package com.galaxypulse.optimizer.data.catalog
+
+import com.galaxypulse.optimizer.data.model.AccessLevel
+import com.galaxypulse.optimizer.data.model.ActionType
+import com.galaxypulse.optimizer.data.model.OptimizationTool
+import com.galaxypulse.optimizer.data.model.RiskLevel
+import com.galaxypulse.optimizer.data.model.ToolCategory
+
+/**
+ * Curated catalog of 126 real Android & Samsung One UI optimization, cleanup,
+ * renderer switching, tuning, debloating, and diagnostic tools.
+ * Every tool specifies whether it works under BOTH (Shizuku or Root), ROOT_ONLY, or INFO.
+ */
+object OptimizationCatalog {
+
+    val allTools: List<OptimizationTool> = listOf(
+        // ============================================================
+        // 1. RAM & MEMORY (16 tools)
+        // ============================================================
+        OptimizationTool(
+            id = "ram_01",
+            title = "Kill Cached Background Apps",
+            description = "Safely stops cached background processes via Activity Manager without closing foreground tasks.",
+            category = ToolCategory.RAM,
+            command = "am kill-all && echo 'Cached background processes killed.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            quickBoostEligible = true,
+            tags = listOf("ram", "clean", "boost", "kill")
+        ),
+        OptimizationTool(
+            id = "ram_02",
+            title = "Drop Linux Page Cache (Level 1)",
+            description = "Frees clean page cache from kernel RAM immediately without affecting running apps.",
+            category = ToolCategory.RAM,
+            command = "sync && echo 1 > /proc/sys/vm/drop_caches && echo 'Page cache dropped.'",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("ram", "cache", "kernel", "drop")
+        ),
+        OptimizationTool(
+            id = "ram_03",
+            title = "Drop Dentries & Inodes (Level 2)",
+            description = "Reclaims slab objects (dentries and inodes) held by the Linux kernel.",
+            category = ToolCategory.RAM,
+            command = "sync && echo 2 > /proc/sys/vm/drop_caches && echo 'Dentries & inodes dropped.'",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("ram", "slab", "kernel")
+        ),
+        OptimizationTool(
+            id = "ram_04",
+            title = "Full Kernel Cache Drop (Level 3)",
+            description = "Syncs storage buffers and drops page cache, dentries, and inodes for maximum free RAM.",
+            category = ToolCategory.RAM,
+            command = "sync && echo 3 > /proc/sys/vm/drop_caches && echo 'All reclaimable kernel caches dropped.'",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("ram", "deep", "drop")
+        ),
+        OptimizationTool(
+            id = "ram_05",
+            title = "Disable Samsung RAM Plus (0 GB)",
+            description = "Turns off virtual ZRAM expansion on One UI to avoid unnecessary storage wear & micro-stutter on 8–16 GB devices.",
+            category = ToolCategory.RAM,
+            command = "settings put global ram_expand_size 0 && echo 'RAM Plus set to 0 MB (reboot to apply).'",
+            revertCommand = "settings put global ram_expand_size 4096 && echo 'RAM Plus restored to 4 GB (reboot to apply).'",
+            revertLabel = "Restore 4GB",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "ram plus", "swap", "oneui")
+        ),
+        OptimizationTool(
+            id = "ram_06",
+            title = "Set RAM Plus to 2 GB",
+            description = "Configures a balanced 2 GB virtual memory allocation on Samsung One UI (requires reboot).",
+            category = ToolCategory.RAM,
+            command = "settings put global ram_expand_size 2048 && echo 'RAM Plus set to 2 GB (reboot to apply).'",
+            revertCommand = "settings put global ram_expand_size 4096",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "ram plus")
+        ),
+        OptimizationTool(
+            id = "ram_07",
+            title = "Set RAM Plus to 4 GB",
+            description = "Sets Samsung RAM Plus to 4 GB for heavier multitasking on mid-range Galaxy phones (reboot required).",
+            category = ToolCategory.RAM,
+            command = "settings put global ram_expand_size 4096 && echo 'RAM Plus set to 4 GB (reboot to apply).'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("samsung", "ram plus")
+        ),
+        OptimizationTool(
+            id = "ram_08",
+            title = "Set RAM Plus to 8 GB",
+            description = "Maximizes Samsung RAM Plus virtual swap to 8 GB for keeping large apps resident (reboot required).",
+            category = ToolCategory.RAM,
+            command = "settings put global ram_expand_size 8192 && echo 'RAM Plus set to 8 GB (reboot to apply).'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("samsung", "ram plus")
+        ),
+        OptimizationTool(
+            id = "ram_09",
+            title = "Enable Cached Apps Freezer",
+            description = "Suspends CPU execution of cached apps so they consume zero battery and wake fewer cores (reboot recommended).",
+            category = ToolCategory.RAM,
+            command = "settings put global cached_apps_freezer enabled && echo 'Cached apps freezer enabled.'",
+            revertCommand = "settings put global cached_apps_freezer default && echo 'Cached apps freezer reset to default.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("ram", "freezer", "battery")
+        ),
+        OptimizationTool(
+            id = "ram_10",
+            title = "Disable Cached Apps Freezer",
+            description = "Disables the Android cgroup freezer if background media or sync apps pause unexpectedly.",
+            category = ToolCategory.RAM,
+            command = "settings put global cached_apps_freezer disabled && echo 'Cached apps freezer disabled.'",
+            revertCommand = "settings put global cached_apps_freezer default",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("ram", "freezer")
+        ),
+        OptimizationTool(
+            id = "ram_11",
+            title = "Send Low-Memory Trim Signal",
+            description = "Asks SystemUI and background services to release unused graphics & bitmap memory buffers.",
+            category = ToolCategory.RAM,
+            command = "am send-trim-memory com.android.systemui RUNNING_LOW; am send-trim-memory com.sec.android.app.launcher BACKGROUND; echo 'Trim signal dispatched.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            quickBoostEligible = true,
+            tags = listOf("ram", "trim", "systemui")
+        ),
+        OptimizationTool(
+            id = "ram_12",
+            title = "Tune Kernel Swappiness to 20",
+            description = "Prefers keeping active app pages in physical RAM instead of compressing aggressively to ZRAM.",
+            category = ToolCategory.RAM,
+            command = "echo 20 > /proc/sys/vm/swappiness && echo \"Swappiness now: $(cat /proc/sys/vm/swappiness)\"",
+            revertCommand = "echo 60 > /proc/sys/vm/swappiness && echo 'Swappiness restored to 60.'",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.ADVANCED,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("kernel", "zram", "swappiness")
+        ),
+        OptimizationTool(
+            id = "ram_13",
+            title = "Inspect Memory Info (/proc/meminfo)",
+            description = "Displays real-time MemTotal, MemFree, MemAvailable, Buffers, Cached, and Swap usage.",
+            category = ToolCategory.RAM,
+            command = "head -n 24 /proc/meminfo",
+            accessLevel = AccessLevel.INFO,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("ram", "inspect", "meminfo")
+        ),
+        OptimizationTool(
+            id = "ram_14",
+            title = "Top RAM-Consuming Processes",
+            description = "Lists the highest PSS memory consumers reported by Android dumpsys meminfo.",
+            category = ToolCategory.RAM,
+            command = "dumpsys meminfo | head -n 45",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("ram", "processes", "inspect")
+        ),
+        OptimizationTool(
+            id = "ram_15",
+            title = "Inspect RAM Plus & ZRAM Status",
+            description = "Shows Samsung RAM Plus setting value alongside active Linux swap devices.",
+            category = ToolCategory.RAM,
+            command = "echo \"ram_expand_size: $(settings get global ram_expand_size)\"; echo \"ram_expand_size_list: $(settings get global ram_expand_size_list)\"; cat /proc/swaps",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("samsung", "zram", "swap")
+        ),
+        OptimizationTool(
+            id = "ram_16",
+            title = "Inspect LMKD & Cached Freezer",
+            description = "Checks Android Low Memory Killer daemon activity and cached apps freezer state.",
+            category = ToolCategory.RAM,
+            command = "echo \"freezer: $(settings get global cached_apps_freezer)\"; dumpsys activity lru | head -n 30",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("lmkd", "lru", "inspect")
+        ),
+
+        // ============================================================
+        // 2. STORAGE & CACHE (16 tools)
+        // ============================================================
+        OptimizationTool(
+            id = "storage_01",
+            title = "Trim All App Caches",
+            description = "Instructs Android Package Manager to reclaim temporary cache files across installed apps.",
+            category = ToolCategory.STORAGE,
+            command = "pm trim-caches 999999999999 && echo 'App caches trimmed.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            quickBoostEligible = true,
+            tags = listOf("storage", "cache", "clean")
+        ),
+        OptimizationTool(
+            id = "storage_02",
+            title = "Clear DCIM & Pictures Thumbnails",
+            description = "Removes regenerated gallery thumbnail caches to free internal storage safely.",
+            category = ToolCategory.STORAGE,
+            command = "rm -rf /sdcard/DCIM/.thumbnails/* /sdcard/Pictures/.thumbnails/* 2>/dev/null; echo 'Thumbnail cache cleared.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            quickBoostEligible = true,
+            tags = listOf("storage", "thumbnails", "clean")
+        ),
+        OptimizationTool(
+            id = "storage_03",
+            title = "Remove Empty Folders in Storage",
+            description = "Scans and removes empty leftover folders inside /sdcard (skips Android/data system roots).",
+            category = ToolCategory.STORAGE,
+            command = "find /sdcard -maxdepth 3 -type d -empty -not -path '/sdcard/Android*' -print -delete 2>/dev/null | head -n 100; echo 'Empty folder cleanup finished.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("storage", "folders", "clean")
+        ),
+        OptimizationTool(
+            id = "storage_04",
+            title = "Clean Leftover Temp & Log Files",
+            description = "Deletes obsolete .tmp, .log, and .bak scratch files at the top levels of user storage.",
+            category = ToolCategory.STORAGE,
+            command = "find /sdcard/Download /sdcard/Documents -maxdepth 2 -type f \\( -name '*.tmp' -o -name '*.log' -o -name '*.bak' \\) -print -delete 2>/dev/null; echo 'Temp files cleaned.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("storage", "temp", "logs")
+        ),
+        OptimizationTool(
+            id = "storage_05",
+            title = "Run Background ART Dexopt Job",
+            description = "Triggers Android's official App Booster-style background DEX optimization (takes 1–3 min).",
+            category = ToolCategory.STORAGE,
+            command = "cmd package bg-dexopt-job && echo 'ART background dexopt completed.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("art", "dexopt", "booster", "samsung")
+        ),
+        OptimizationTool(
+            id = "storage_06",
+            title = "Compile All Apps (Speed Profile)",
+            description = "Similar to Samsung Good Guardians App Booster: optimizes hot code paths using usage profiles.",
+            category = ToolCategory.STORAGE,
+            command = "cmd package compile -m speed-profile -a && echo 'All apps compiled with speed-profile.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("art", "compile", "booster", "speed")
+        ),
+        OptimizationTool(
+            id = "storage_07",
+            title = "Compile All Apps (Full Speed AOT)",
+            description = "Aggressively ahead-of-time compiles all apps for peak launch speed (uses more storage & time).",
+            category = ToolCategory.STORAGE,
+            command = "cmd package compile -m speed -a && echo 'Full AOT speed compilation finished.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("art", "aot", "speed")
+        ),
+        OptimizationTool(
+            id = "storage_08",
+            title = "Optimize SystemUI & One UI Home",
+            description = "Compiles Samsung SystemUI, Launcher, and Settings with full speed AOT for smoother animations.",
+            category = ToolCategory.STORAGE,
+            command = "cmd package compile -m speed -f com.android.systemui com.sec.android.app.launcher com.android.settings && echo 'Core One UI packages optimized.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("samsung", "oneui", "launcher", "compile")
+        ),
+        OptimizationTool(
+            id = "storage_09",
+            title = "Reconcile Secondary DEX Files",
+            description = "Cleans up orphaned secondary DEX artifacts from updated or removed plugins.",
+            category = ToolCategory.STORAGE,
+            command = "pm reconcile-secondary-dex-files && echo 'Secondary DEX files reconciled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("dex", "storage", "clean")
+        ),
+        OptimizationTool(
+            id = "storage_10",
+            title = "NAND Flash TRIM (fstrim /data)",
+            description = "Issues TRIM commands to UFS flash storage blocks to sustain peak sequential & random write speeds.",
+            category = ToolCategory.STORAGE,
+            command = "sm fstrim && echo 'Storage fstrim completed.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("storage", "fstrim", "ufs", "speed")
+        ),
+        OptimizationTool(
+            id = "storage_11",
+            title = "Clear System Tombstones & ANR Logs",
+            description = "Deletes old crash dumps, tombstones, and ANR traces from /data/tombstones and /data/anr.",
+            category = ToolCategory.STORAGE,
+            command = "rm -rf /data/tombstones/* /data/anr/* /data/system/dropbox/* 2>/dev/null; echo 'System crash logs cleared.'",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("root", "logs", "clean", "crash")
+        ),
+        OptimizationTool(
+            id = "storage_12",
+            title = "Scan Large Files (>100 MB)",
+            description = "Finds large files inside user storage so you can spot old videos, backups, or installers.",
+            category = ToolCategory.STORAGE,
+            command = "find /sdcard -maxdepth 4 -type f -size +100M -exec ls -lh {} + 2>/dev/null | head -n 40",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("storage", "scan", "large")
+        ),
+        OptimizationTool(
+            id = "storage_13",
+            title = "Scan Stale APK Installers",
+            description = "Lists downloaded .apk and .xapk installers left inside /sdcard/Download and user folders.",
+            category = ToolCategory.STORAGE,
+            command = "find /sdcard/Download -maxdepth 3 -type f \\( -name '*.apk' -o -name '*.xapk' -o -name '*.apkm' \\) -exec ls -lh {} + 2>/dev/null",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("storage", "apk", "download")
+        ),
+        OptimizationTool(
+            id = "storage_14",
+            title = "Clear Downloaded APK Installers",
+            description = "Deletes leftover .apk files inside /sdcard/Download to free space (does not uninstall apps).",
+            category = ToolCategory.STORAGE,
+            command = "find /sdcard/Download -maxdepth 2 -type f -name '*.apk' -print -delete 2>/dev/null; echo 'Downloaded APK installers cleared.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("storage", "apk", "clean")
+        ),
+        OptimizationTool(
+            id = "storage_15",
+            title = "Inspect Partition Disk Usage",
+            description = "Displays free and used space across /data, /sdcard, /system, and vendor mounts.",
+            category = ToolCategory.STORAGE,
+            command = "df -h /data /sdcard /cache 2>/dev/null || df -h",
+            accessLevel = AccessLevel.INFO,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("storage", "df", "inspect")
+        ),
+        OptimizationTool(
+            id = "storage_16",
+            title = "Top Storage Folders (/sdcard)",
+            description = "Calculates sizes of top-level folders in internal storage to locate space hogs.",
+            category = ToolCategory.STORAGE,
+            command = "du -sh /sdcard/* 2>/dev/null | sort -hr | head -n 20",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("storage", "folders", "inspect")
+        ),
+
+        // ============================================================
+        // 3. SAMSUNG ONE UI (18 tools)
+        // ============================================================
+        OptimizationTool(
+            id = "oneui_01",
+            title = "Animations: Ultra Snappy (0.5x)",
+            description = "Sets window, transition, and animator scales to 0.5x for noticeably faster One UI responsiveness.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put global window_animation_scale 0.5 && settings put global transition_animation_scale 0.5 && settings put global animator_duration_scale 0.5 && echo 'All animation scales set to 0.5x.'",
+            revertCommand = "settings put global window_animation_scale 1.0 && settings put global transition_animation_scale 1.0 && settings put global animator_duration_scale 1.0 && echo 'Animations restored to 1.0x.'",
+            revertLabel = "Restore 1x",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("oneui", "speed", "animation")
+        ),
+        OptimizationTool(
+            id = "oneui_02",
+            title = "Animations: Instant (0x Off)",
+            description = "Disables system animation durations completely for instant window & app switching.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put global window_animation_scale 0 && settings put global transition_animation_scale 0 && settings put global animator_duration_scale 0 && echo 'Animations disabled (0x).'",
+            revertCommand = "settings put global window_animation_scale 1.0 && settings put global transition_animation_scale 1.0 && settings put global animator_duration_scale 1.0",
+            revertLabel = "Restore 1x",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("oneui", "animation", "instant")
+        ),
+        OptimizationTool(
+            id = "oneui_03",
+            title = "Force 120 Hz Refresh Rate",
+            description = "Pins peak & minimum display refresh rate to 120 Hz on supported Galaxy LTPO/120 Hz panels.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put system min_refresh_rate 120.0 && settings put system peak_refresh_rate 120.0 && echo 'Forced 120 Hz.'",
+            revertCommand = "settings put system min_refresh_rate 10.0 && settings put system peak_refresh_rate 120.0 && echo 'Restored adaptive refresh rate.'",
+            revertLabel = "Adaptive",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "120hz", "display", "smooth")
+        ),
+        OptimizationTool(
+            id = "oneui_04",
+            title = "Lock 60 Hz (Battery Saver)",
+            description = "Caps peak display refresh rate to 60 Hz for extended screen-on time while traveling.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put system min_refresh_rate 60.0 && settings put system peak_refresh_rate 60.0 && echo 'Locked display to 60 Hz.'",
+            revertCommand = "settings delete system min_refresh_rate && settings put system peak_refresh_rate 120.0 && echo 'Restored adaptive/120 Hz.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "60hz", "battery")
+        ),
+        OptimizationTool(
+            id = "oneui_05",
+            title = "Force 96 Hz Balanced Mode",
+            description = "Sets peak refresh rate to 96 Hz (supported on many Galaxy S/A panels) balancing smoothness & battery.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put system peak_refresh_rate 96.0 && settings put system min_refresh_rate 48.0 && echo 'Balanced 48–96 Hz applied.'",
+            revertCommand = "settings delete system min_refresh_rate && settings put system peak_refresh_rate 120.0",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "96hz", "refresh")
+        ),
+        OptimizationTool(
+            id = "oneui_06",
+            title = "Enable Enhanced Processing",
+            description = "Enables Samsung's sem_enhanced_cpu_responsiveness flag for snappier app launches.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put global sem_enhanced_cpu_responsiveness 1 && echo 'Samsung Enhanced Processing enabled.'",
+            revertCommand = "settings put global sem_enhanced_cpu_responsiveness 0 && echo 'Enhanced Processing disabled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "oneui", "cpu", "performance")
+        ),
+        OptimizationTool(
+            id = "oneui_07",
+            title = "Enable Protect Battery (80–85%)",
+            description = "Caps battery charging on Samsung One UI to preserve long-term lithium-ion health.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put global protect_battery 1 && echo 'Samsung Protect Battery enabled.'",
+            revertCommand = "settings put global protect_battery 0 && echo 'Protect Battery disabled (100% charge).'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "battery", "health", "charge")
+        ),
+        OptimizationTool(
+            id = "oneui_08",
+            title = "Disable Adaptive Fast Charging",
+            description = "Drops wired charging speed to lower heat during overnight charging cycles.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put system adaptive_fast_charging 0 && echo 'Adaptive Fast Charging disabled.'",
+            revertCommand = "settings put system adaptive_fast_charging 1 && echo 'Adaptive Fast Charging enabled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "charging", "heat")
+        ),
+        OptimizationTool(
+            id = "oneui_09",
+            title = "Disable Super Fast Charging",
+            description = "Turns off 25W/45W Super Fast Charging for cooler, gentler battery charging.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put system super_fast_charging 0 && echo 'Super Fast Charging disabled.'",
+            revertCommand = "settings put system super_fast_charging 1 && echo 'Super Fast Charging enabled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "charging", "battery")
+        ),
+        OptimizationTool(
+            id = "oneui_10",
+            title = "Disable Window Blurs (GPU Boost)",
+            description = "Turns off translucent One UI blur shaders to cut GPU load and improve frame consistency.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put global disable_window_blurs 1 && echo 'Window blurs disabled.'",
+            revertCommand = "settings put global disable_window_blurs 0 && echo 'Window blurs restored.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("oneui", "blur", "gpu", "fps")
+        ),
+        OptimizationTool(
+            id = "oneui_11",
+            title = "Reduce One UI Transparency",
+            description = "Enables accessibility transparency reduction for cleaner contrast and lower compositor work.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put system accessibility_reduce_transparency 1 && echo 'Reduced transparency enabled.'",
+            revertCommand = "settings put system accessibility_reduce_transparency 0 && echo 'Transparency restored.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("oneui", "gpu", "accessibility")
+        ),
+        OptimizationTool(
+            id = "oneui_12",
+            title = "Turn Off Edge Panel Handle",
+            description = "Hides the One UI Edge Panel overlay to reclaim slight memory and prevent accidental swipes.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put global edge_enable 0 && echo 'Edge Panel disabled.'",
+            revertCommand = "settings put global edge_enable 1 && echo 'Edge Panel enabled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "edge")
+        ),
+        OptimizationTool(
+            id = "oneui_13",
+            title = "Enable Game Performance Mode",
+            description = "Sets game driver preference to favor peak FPS and switches Samsung GOS low-power hint off.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put secure game_auto_temperature_control 0 && settings put global game_driver_all_apps 1 && echo 'Game driver optimization applied.'",
+            revertCommand = "settings put secure game_auto_temperature_control 1 && settings put global game_driver_all_apps 0 && echo 'Default game driver restored.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "gos", "gaming", "fps")
+        ),
+        OptimizationTool(
+            id = "oneui_14",
+            title = "Disable Navigation Gesture Hints",
+            description = "Hides the bottom gesture pill bar on One UI for a cleaner full-screen display.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put global navigation_bar_gesture_hint 0 && echo 'Gesture hint bar hidden.'",
+            revertCommand = "settings put global navigation_bar_gesture_hint 1 && echo 'Gesture hint bar shown.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "gesture", "navbar")
+        ),
+        OptimizationTool(
+            id = "oneui_15",
+            title = "Enable Low-Latency Touch Mode",
+            description = "Minimizes touch-hold delay and raises Samsung pointer responsiveness.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put secure long_press_timeout 300 && settings put secure multi_press_timeout 250 && echo 'Touch timeouts tightened.'",
+            revertCommand = "settings put secure long_press_timeout 500 && settings put secure multi_press_timeout 300 && echo 'Touch timeouts reset.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("touch", "latency", "oneui")
+        ),
+        OptimizationTool(
+            id = "oneui_16",
+            title = "Disable Screen-Off Always On Display",
+            description = "Turns off Always On Display (AOD) to save 0.8–1.5% battery per hour overnight.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put system aod_mode 0 && echo 'Always On Display disabled.'",
+            revertCommand = "settings put system aod_mode 1 && echo 'Always On Display enabled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "aod", "battery")
+        ),
+        OptimizationTool(
+            id = "oneui_17",
+            title = "Disable Motion Smoothness Blur / Lift",
+            description = "Disables lift-to-wake sensor polling to prevent unnecessary pocket screen wakes.",
+            category = ToolCategory.ONE_UI,
+            command = "settings put system lift_to_wake 0 && echo 'Lift to wake disabled.'",
+            revertCommand = "settings put system lift_to_wake 1 && echo 'Lift to wake enabled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "sensor", "battery")
+        ),
+        OptimizationTool(
+            id = "oneui_18",
+            title = "Inspect Samsung One UI Properties",
+            description = "Prints One UI build version, CSC region, Knox warranty bit, and refresh rate settings.",
+            category = ToolCategory.ONE_UI,
+            command = "echo \"OneUI: $(getprop ro.build.version.oneui)\"; echo \"CSC: $(getprop ro.csc.sales_code)\"; echo \"Knox: $(getprop ro.boot.warranty_bit)\"; echo \"min_hz: $(settings get system min_refresh_rate)\"; echo \"peak_hz: $(settings get system peak_refresh_rate)\"; echo \"protect_battery: $(settings get global protect_battery)\"",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("samsung", "csc", "knox", "inspect")
+        ),
+
+        // ============================================================
+        // 4. BATTERY & DOZE (16 tools)
+        // ============================================================
+        OptimizationTool(
+            id = "battery_01",
+            title = "Force Deep Doze Mode Now",
+            description = "Immediately pushes the device into deep Doze maintenance state to freeze idle wakelocks.",
+            category = ToolCategory.BATTERY,
+            command = "dumpsys deviceidle force-idle && echo 'Device forced into deep Doze.'",
+            revertCommand = "dumpsys deviceidle unforce && echo 'Device exited forced Doze.'",
+            revertLabel = "Exit Doze",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("battery", "doze", "standby")
+        ),
+        OptimizationTool(
+            id = "battery_02",
+            title = "Apply Aggressive Doze Timings",
+            description = "Shortens Doze entry delay so your Galaxy enters low-power sleep seconds after screen-off.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global device_idle_constants inactive_to=15000,sensing_to=0,locating_to=0,location_accuracy=20.0,motion_inactive_to=0,idle_after_inactive_to=0,idle_pending_to=15000,max_idle_pending_to=60000,idle_pending_factor=2.0,idle_to=1800000,max_idle_to=21600000,idle_factor=2.0 && echo 'Aggressive Doze timings applied.'",
+            revertCommand = "settings delete global device_idle_constants && echo 'Doze constants reset to Android default.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("battery", "doze", "deep")
+        ),
+        OptimizationTool(
+            id = "battery_03",
+            title = "Enable Adaptive Battery",
+            description = "Ensures Android's machine-learning background limiter is active.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global adaptive_battery_management_enabled 1 && echo 'Adaptive Battery enabled.'",
+            revertCommand = "settings put global adaptive_battery_management_enabled 0",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("battery", "adaptive")
+        ),
+        OptimizationTool(
+            id = "battery_04",
+            title = "Enable App Standby Engine",
+            description = "Moves unused apps into lower standby buckets automatically.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global app_standby_enabled 1 && echo 'App Standby enabled.'",
+            revertCommand = "settings put global app_standby_enabled 0",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("battery", "standby")
+        ),
+        OptimizationTool(
+            id = "battery_05",
+            title = "Disable Background Wi-Fi Scanning",
+            description = "Stops apps from waking the Wi-Fi radio for location scans even when Wi-Fi is turned off.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global wifi_scan_always_enabled 0 && echo 'Background Wi-Fi scanning disabled.'",
+            revertCommand = "settings put global wifi_scan_always_enabled 1",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            quickBoostEligible = true,
+            tags = listOf("battery", "wifi", "scan")
+        ),
+        OptimizationTool(
+            id = "battery_06",
+            title = "Disable Background BLE Scanning",
+            description = "Prevents constant Bluetooth Low Energy scanning for beacons when Bluetooth is off.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global ble_scan_always_enabled 0 && echo 'Background BLE scanning disabled.'",
+            revertCommand = "settings put global ble_scan_always_enabled 1",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            quickBoostEligible = true,
+            tags = listOf("battery", "bluetooth", "ble")
+        ),
+        OptimizationTool(
+            id = "battery_07",
+            title = "Disable Nearby Device Scanning",
+            description = "Stops Samsung's constant background search for Galaxy Buds/Watches when you don't need auto-popups.",
+            category = ToolCategory.BATTERY,
+            command = "settings put system nearby_scanning_enabled 0 && echo 'Nearby device scanning disabled.'",
+            revertCommand = "settings put system nearby_scanning_enabled 1",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("samsung", "battery", "scan")
+        ),
+        OptimizationTool(
+            id = "battery_08",
+            title = "Enable Power Saving Mode",
+            description = "Turns on Android system low-power mode immediately.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global low_power 1 && echo 'Power saving mode enabled.'",
+            revertCommand = "settings put global low_power 0 && echo 'Power saving mode disabled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("battery", "saver")
+        ),
+        OptimizationTool(
+            id = "battery_09",
+            title = "Disable Mobile Data While on Wi-Fi",
+            description = "Stops cellular modem from staying fully active in standby while connected to Wi-Fi.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global mobile_data_always_on 0 && echo 'Mobile data always-on disabled.'",
+            revertCommand = "settings put global mobile_data_always_on 1 && echo 'Mobile data always-on restored.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("battery", "modem", "wifi")
+        ),
+        OptimizationTool(
+            id = "battery_10",
+            title = "Disable Usage & Error Diagnostics",
+            description = "Turns off background Android diagnostic telemetry uploads to reduce radio wakeups.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global send_action_app_error 0 && settings put secure send_action_app_error 0 && echo 'Diagnostic uploads disabled.'",
+            revertCommand = "settings put global send_action_app_error 1",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("privacy", "telemetry", "battery")
+        ),
+        OptimizationTool(
+            id = "battery_11",
+            title = "Set Aggressive Sync Window",
+            description = "Enables background battery optimization for apps by removing unnecessary forced wakeup flags.",
+            category = ToolCategory.BATTERY,
+            command = "settings put global app_restriction_enabled true && echo 'Background app restriction enabled.'",
+            revertCommand = "settings put global app_restriction_enabled false",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("battery", "background")
+        ),
+        OptimizationTool(
+            id = "battery_12",
+            title = "Reset Battery Stats History",
+            description = "Clears old battery usage stats after calibration or major One UI updates.",
+            category = ToolCategory.BATTERY,
+            command = "dumpsys batterystats --reset && echo 'Battery stats reset.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("battery", "reset", "stats")
+        ),
+        OptimizationTool(
+            id = "battery_13",
+            title = "Inspect Detailed Battery Health",
+            description = "Reads dumpsys battery plus Samsung cycle count / charge counter where exposed.",
+            category = ToolCategory.BATTERY,
+            command = "dumpsys battery; echo '---'; cat /sys/class/power_supply/battery/battery_cycle 2>/dev/null || echo 'Cycle file restricted on this kernel.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("battery", "health", "cycles")
+        ),
+        OptimizationTool(
+            id = "battery_14",
+            title = "Inspect Active Wakelocks",
+            description = "Shows held wake locks preventing deep sleep from PowerManagerService.",
+            category = ToolCategory.BATTERY,
+            command = "dumpsys power | grep -A 20 'Wake Locks:'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("battery", "wakelock", "drain")
+        ),
+        OptimizationTool(
+            id = "battery_15",
+            title = "Inspect Doze Whitelist & State",
+            description = "Lists apps exempt from Doze restrictions and prints current idle state.",
+            category = ToolCategory.BATTERY,
+            command = "dumpsys deviceidle | grep -E 'mState=|mLightState='; echo '---'; dumpsys deviceidle whitelist | head -n 35",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("doze", "whitelist", "inspect")
+        ),
+        OptimizationTool(
+            id = "battery_16",
+            title = "Inspect Thermal Throttling Status",
+            description = "Checks Android ThermalService skin/battery/CPU throttling temperatures and headroom.",
+            category = ToolCategory.BATTERY,
+            command = "dumpsys thermalservice | head -n 45",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("thermal", "temperature", "cpu")
+        ),
+
+        // ============================================================
+        // 5. DEBLOATER & APPS (16 tools)
+        // ============================================================
+        OptimizationTool(
+            id = "debloat_01",
+            title = "Disable Bixby Voice Agent",
+            description = "Disables com.samsung.android.bixby.agent cleanly for the current user (100% reversible).",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.bixby.agent",
+            revertCommand = "pm enable com.samsung.android.bixby.agent",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "bixby", "samsung")
+        ),
+        OptimizationTool(
+            id = "debloat_02",
+            title = "Disable Bixby Wakeup Service",
+            description = "Stops always-listening Bixby hotword detection to save RAM and mic standby drain.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.bixby.wakeup",
+            revertCommand = "pm enable com.samsung.android.bixby.wakeup",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "bixby", "battery")
+        ),
+        OptimizationTool(
+            id = "debloat_03",
+            title = "Disable Samsung Free / Daily",
+            description = "Freezes the left-swipe news feed app (com.samsung.android.app.spage).",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.app.spage",
+            revertCommand = "pm enable com.samsung.android.app.spage",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "samsung", "free")
+        ),
+        OptimizationTool(
+            id = "debloat_04",
+            title = "Disable Samsung AR Zone",
+            description = "Safely disables the AR camera hub if you don't use AR Emoji or Doodle.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.arzone",
+            revertCommand = "pm enable com.samsung.android.arzone",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "ar", "samsung")
+        ),
+        OptimizationTool(
+            id = "debloat_05",
+            title = "Disable Samsung AR Emoji",
+            description = "Disables AR Emoji background services and stickers package.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.aremoji",
+            revertCommand = "pm enable com.samsung.android.aremoji",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "ar", "emoji")
+        ),
+        OptimizationTool(
+            id = "debloat_06",
+            title = "Disable Samsung Tips",
+            description = "Stops promotional tips & onboarding notifications (com.samsung.android.app.tips).",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.app.tips",
+            revertCommand = "pm enable com.samsung.android.app.tips",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "tips", "samsung")
+        ),
+        OptimizationTool(
+            id = "debloat_07",
+            title = "Disable Samsung Global Goals",
+            description = "Disables preinstalled Global Goals ad-supported app.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.sree",
+            revertCommand = "pm enable com.samsung.sree",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "samsung")
+        ),
+        OptimizationTool(
+            id = "debloat_08",
+            title = "Disable Samsung Kids Installer",
+            description = "Freezes the Samsung Kids stub installer package.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.kidsinstaller",
+            revertCommand = "pm enable com.samsung.android.kidsinstaller",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "kids", "samsung")
+        ),
+        OptimizationTool(
+            id = "debloat_09",
+            title = "Disable Facebook App Installer",
+            description = "Freezes preinstalled Meta/Facebook system installer stub (com.facebook.system).",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.facebook.system",
+            revertCommand = "pm enable com.facebook.system",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "facebook", "meta")
+        ),
+        OptimizationTool(
+            id = "debloat_10",
+            title = "Disable Facebook Services",
+            description = "Freezes background Facebook stub service (com.facebook.services).",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.facebook.services",
+            revertCommand = "pm enable com.facebook.services",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "facebook", "meta")
+        ),
+        OptimizationTool(
+            id = "debloat_11",
+            title = "Disable Facebook App Manager",
+            description = "Freezes silent Facebook updater (com.facebook.appmanager).",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.facebook.appmanager",
+            revertCommand = "pm enable com.facebook.appmanager",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "facebook", "meta")
+        ),
+        OptimizationTool(
+            id = "debloat_12",
+            title = "Disable Samsung Customization Service",
+            description = "Stops Samsung's behavioral ad/personalization telemetry (com.samsung.android.rubin.app).",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.rubin.app",
+            revertCommand = "pm enable com.samsung.android.rubin.app",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "privacy", "telemetry")
+        ),
+        OptimizationTool(
+            id = "debloat_13",
+            title = "Disable OneDrive Preinstalled Stub",
+            description = "Freezes Microsoft OneDrive if you use Google Drive or local backups instead.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.microsoft.skydrive",
+            revertCommand = "pm enable com.microsoft.skydrive",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "microsoft", "onedrive")
+        ),
+        OptimizationTool(
+            id = "debloat_14",
+            title = "Disable Samsung Gaming Hub",
+            description = "Disables Gaming Hub / Game Launcher wrapper if you launch games directly.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm disable-user --user 0 com.samsung.android.game.gamehome",
+            revertCommand = "pm enable com.samsung.android.game.gamehome",
+            revertLabel = "Re-enable",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("debloat", "gaming", "samsung")
+        ),
+        OptimizationTool(
+            id = "debloat_15",
+            title = "List All Disabled Packages",
+            description = "Shows every package currently disabled or frozen for user 0 so you can verify or restore.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm list packages -d | sort",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("debloat", "inspect", "packages")
+        ),
+        OptimizationTool(
+            id = "debloat_16",
+            title = "List Samsung Preinstalled Packages",
+            description = "Lists all com.samsung.* and com.sec.* packages currently active on the device.",
+            category = ToolCategory.DEBLOAT,
+            command = "pm list packages | grep -E 'samsung|sec\\.' | sort | head -n 120",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("samsung", "packages", "inspect")
+        ),
+
+        // ============================================================
+        // 6. NETWORK & DNS (12 tools)
+        // ============================================================
+        OptimizationTool(
+            id = "net_01",
+            title = "Private DNS: AdGuard (Ad-Block)",
+            description = "Routes encrypted DNS-over-TLS through dns.adguard-dns.com to block trackers & ads system-wide.",
+            category = ToolCategory.NETWORK,
+            command = "settings put global private_dns_mode hostname && settings put global private_dns_specifier dns.adguard-dns.com && echo 'Private DNS set to AdGuard.'",
+            revertCommand = "settings put global private_dns_mode opportunistic && settings delete global private_dns_specifier && echo 'Private DNS reset to Automatic.'",
+            revertLabel = "Auto DNS",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("dns", "adblock", "network", "privacy")
+        ),
+        OptimizationTool(
+            id = "net_02",
+            title = "Private DNS: Cloudflare 1.1.1.1",
+            description = "Sets ultra-fast encrypted DNS-over-TLS using one.one.one.one for lower lookup latency.",
+            category = ToolCategory.NETWORK,
+            command = "settings put global private_dns_mode hostname && settings put global private_dns_specifier one.one.one.one && echo 'Private DNS set to Cloudflare 1.1.1.1.'",
+            revertCommand = "settings put global private_dns_mode opportunistic && settings delete global private_dns_specifier",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("dns", "cloudflare", "speed")
+        ),
+        OptimizationTool(
+            id = "net_03",
+            title = "Private DNS: Quad9 (Security)",
+            description = "Blocks known malware/phishing domains via encrypted dns.quad9.net.",
+            category = ToolCategory.NETWORK,
+            command = "settings put global private_dns_mode hostname && settings put global private_dns_specifier dns.quad9.net && echo 'Private DNS set to Quad9.'",
+            revertCommand = "settings put global private_dns_mode opportunistic && settings delete global private_dns_specifier",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("dns", "quad9", "security")
+        ),
+        OptimizationTool(
+            id = "net_04",
+            title = "Reset Private DNS to Automatic",
+            description = "Restores Android opportunistic DNS mode (useful if captive Wi-Fi portals fail to load).",
+            category = ToolCategory.NETWORK,
+            command = "settings put global private_dns_mode opportunistic && settings delete global private_dns_specifier && echo 'Private DNS reset to Automatic.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("dns", "reset")
+        ),
+        OptimizationTool(
+            id = "net_05",
+            title = "Enable Wi-Fi Scan Throttling",
+            description = "Limits foreground/background Wi-Fi scan bursts to reduce battery & latency spikes.",
+            category = ToolCategory.NETWORK,
+            command = "settings put global wifi_scan_throttle_enabled 1 && echo 'Wi-Fi scan throttling enabled.'",
+            revertCommand = "settings put global wifi_scan_throttle_enabled 0 && echo 'Wi-Fi scan throttling disabled.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("wifi", "battery", "throttle")
+        ),
+        OptimizationTool(
+            id = "net_06",
+            title = "Enable Wi-Fi Suspend Optimizations",
+            description = "Lowers Wi-Fi radio wakeups when the screen is off and idle.",
+            category = ToolCategory.NETWORK,
+            command = "settings put global wifi_suspend_optimizations_enabled 1 && echo 'Wi-Fi suspend optimizations enabled.'",
+            revertCommand = "settings put global wifi_suspend_optimizations_enabled 0",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("wifi", "battery")
+        ),
+        OptimizationTool(
+            id = "net_07",
+            title = "Disable Wi-Fi Wakeup",
+            description = "Stops Wi-Fi from automatically turning back on when approaching saved networks.",
+            category = ToolCategory.NETWORK,
+            command = "settings put global wifi_wakeup_enabled 0 && echo 'Wi-Fi auto-wakeup disabled.'",
+            revertCommand = "settings put global wifi_wakeup_enabled 1",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("wifi", "wakeup", "battery")
+        ),
+        OptimizationTool(
+            id = "net_08",
+            title = "Disable Wi-Fi Verbose Logging",
+            description = "Turns off excessive Wi-Fi driver debug logging to reduce CPU overhead.",
+            category = ToolCategory.NETWORK,
+            command = "cmd wifi set-verbose-logging disabled && echo 'Wi-Fi verbose logging disabled.'",
+            revertCommand = "cmd wifi set-verbose-logging enabled",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("wifi", "logs", "cpu")
+        ),
+        OptimizationTool(
+            id = "net_09",
+            title = "Ping Latency Test (1.1.1.1)",
+            description = "Measures real round-trip latency and packet loss to Cloudflare 1.1.1.1 (4 packets).",
+            category = ToolCategory.NETWORK,
+            command = "ping -c 4 -W 2 1.1.1.1",
+            accessLevel = AccessLevel.INFO,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("ping", "latency", "network")
+        ),
+        OptimizationTool(
+            id = "net_10",
+            title = "Ping Latency Test (8.8.8.8)",
+            description = "Measures real round-trip latency and packet loss to Google DNS 8.8.8.8 (4 packets).",
+            category = ToolCategory.NETWORK,
+            command = "ping -c 4 -W 2 8.8.8.8",
+            accessLevel = AccessLevel.INFO,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("ping", "latency", "google")
+        ),
+        OptimizationTool(
+            id = "net_11",
+            title = "Inspect Active IP & DNS State",
+            description = "Shows current Private DNS mode, hostname, and active Wi-Fi/cellular interfaces.",
+            category = ToolCategory.NETWORK,
+            command = "echo \"dns_mode: $(settings get global private_dns_mode)\"; echo \"dns_host: $(settings get global private_dns_specifier)\"; ip addr show wlan0 2>/dev/null || ip addr | head -n 30",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("dns", "ip", "inspect")
+        ),
+        OptimizationTool(
+            id = "net_12",
+            title = "Set TCP Congestion Control (BBR/Cubic)",
+            description = "Attempts to switch Linux TCP congestion algorithm to BBR if supported by kernel, else shows available.",
+            category = ToolCategory.NETWORK,
+            command = "echo \"Available: $(cat /proc/sys/net/ipv4/tcp_available_congestion_control)\"; (echo bbr > /proc/sys/net/ipv4/tcp_congestion_control 2>/dev/null && echo 'Switched to BBR!') || echo \"Active: $(cat /proc/sys/net/ipv4/tcp_congestion_control)\"",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.ADVANCED,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("tcp", "bbr", "kernel", "root")
+        ),
+
+        // ============================================================
+        // 7. DISPLAY & AUDIO (12 tools)
+        // ============================================================
+        OptimizationTool(
+            id = "disp_01",
+            title = "Set Compact DPI (440)",
+            description = "Increases screen density workspace so more content fits cleanly on large Galaxy displays.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "wm density 440 && echo 'Display density set to 440 DPI.'",
+            revertCommand = "wm density reset && echo 'Display density reset to factory default.'",
+            revertLabel = "Reset DPI",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("dpi", "display", "screen")
+        ),
+        OptimizationTool(
+            id = "disp_02",
+            title = "Set Ultra-Compact DPI (480)",
+            description = "Maximizes tablet-like info density (480 DPI) on Galaxy Ultra/Plus phones.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "wm density 480 && echo 'Display density set to 480 DPI.'",
+            revertCommand = "wm density reset && echo 'Display density reset to factory default.'",
+            revertLabel = "Reset DPI",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("dpi", "display", "ultra")
+        ),
+        OptimizationTool(
+            id = "disp_03",
+            title = "Reset Display DPI & Resolution",
+            description = "Immediately restores factory wm size and wm density values if a custom preset looks off.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "wm size reset && wm density reset && echo 'Screen resolution and DPI reset to factory defaults.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("dpi", "resolution", "reset")
+        ),
+        OptimizationTool(
+            id = "disp_04",
+            title = "Inspect Screen Resolution & DPI",
+            description = "Prints physical and override screen resolution plus active display density.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "wm size && wm density",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("display", "resolution", "dpi")
+        ),
+        OptimizationTool(
+            id = "disp_05",
+            title = "Font Scale: Crisp Small (0.9x)",
+            description = "Slightly tightens system typography scale for cleaner information density.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "settings put system font_scale 0.9 && echo 'Font scale set to 0.9x.'",
+            revertCommand = "settings put system font_scale 1.0 && echo 'Font scale restored to 1.0x.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("font", "display")
+        ),
+        OptimizationTool(
+            id = "disp_06",
+            title = "Force Dark Mode System-Wide",
+            description = "Switches UI mode to dark theme to reduce AMOLED pixel power consumption.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "cmd uimode night yes && echo 'Dark mode enabled.'",
+            revertCommand = "cmd uimode night no && echo 'Light mode enabled.'",
+            revertLabel = "Light Mode",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("amoled", "dark", "battery")
+        ),
+        OptimizationTool(
+            id = "disp_07",
+            title = "Set Screen Timeout to 30 sec",
+            description = "Reduces idle display-on drain with a crisp 30-second timeout.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "settings put system screen_off_timeout 30000 && echo 'Screen timeout set to 30s.'",
+            revertCommand = "settings put system screen_off_timeout 120000 && echo 'Screen timeout restored to 2 min.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("screen", "timeout", "battery")
+        ),
+        OptimizationTool(
+            id = "disp_08",
+            title = "Set Screen Timeout to 5 min",
+            description = "Keeps the screen awake for 5 minutes while reading, debugging, or gaming.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "settings put system screen_off_timeout 300000 && echo 'Screen timeout set to 5 min.'",
+            revertCommand = "settings put system screen_off_timeout 60000",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("screen", "timeout")
+        ),
+        OptimizationTool(
+            id = "disp_09",
+            title = "Disable System Touch & Key Sounds",
+            description = "Silences dialer/keyboard click audio to save tiny AudioFlinger wakeup overhead.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "settings put system sound_effects_enabled 0 && echo 'Touch sound effects disabled.'",
+            revertCommand = "settings put system sound_effects_enabled 1",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("audio", "sound", "battery")
+        ),
+        OptimizationTool(
+            id = "disp_10",
+            title = "Disable Touch Haptic Feedback",
+            description = "Turns off UI tap vibration motor pulses to save battery.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "settings put system haptic_feedback_enabled 0 && echo 'Haptic feedback disabled.'",
+            revertCommand = "settings put system haptic_feedback_enabled 1",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("haptic", "vibration", "battery")
+        ),
+        OptimizationTool(
+            id = "disp_11",
+            title = "Disable Absolute Bluetooth Volume",
+            description = "Separates phone media volume from headset volume for finer Bluetooth step control.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "settings put global bluetooth_absolute_volume_disabled 1 && echo 'Absolute BT volume disabled (reconnect headset).'",
+            revertCommand = "settings put global bluetooth_absolute_volume_disabled 0",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("bluetooth", "audio", "volume")
+        ),
+        OptimizationTool(
+            id = "disp_12",
+            title = "Bypass Safe Media Volume Warning",
+            description = "Prevents Android from repeatedly lowering headphone volume and showing the safe warning dialog.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "settings put global audio_safe_volume_state 2 && echo 'Safe media volume warning bypassed.'",
+            revertCommand = "settings put global audio_safe_volume_state 3",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("audio", "volume", "headphones")
+        ),
+
+        // ============================================================
+        // 8. SYSTEM, KERNEL & ROOT (14 tools)
+        // ============================================================
+        OptimizationTool(
+            id = "sys_01",
+            title = "Clear Android Logcat Buffer",
+            description = "Flushes ring-buffer system logs to free diagnostic memory.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "logcat -c && echo 'Logcat buffer cleared.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            quickBoostEligible = true,
+            tags = listOf("logcat", "clean", "memory")
+        ),
+        OptimizationTool(
+            id = "sys_02",
+            title = "Shrink Logcat Buffer to 64 KB",
+            description = "Lowers logcat ring buffer memory usage for leaner background operation.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "logcat -G 64K && echo 'Logcat buffer size set to 64 KB.'",
+            revertCommand = "logcat -G 256K && echo 'Logcat buffer size restored to 256 KB.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("logcat", "ram", "buffer")
+        ),
+        OptimizationTool(
+            id = "sys_03",
+            title = "Flush Filesystem Buffers (sync)",
+            description = "Writes all pending kernel dirty buffers cleanly to UFS storage.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "sync && echo 'All filesystem buffers synced.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            quickBoostEligible = true,
+            tags = listOf("sync", "storage", "kernel")
+        ),
+        OptimizationTool(
+            id = "sys_04",
+            title = "CPU Governor: Performance",
+            description = "Locks all CPU policy scaling governors to max frequency (high heat & battery draw!).",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "for g in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do echo performance > \"\$g\" 2>/dev/null; done; cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor",
+            revertCommand = "for g in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do echo schedutil > \"\$g\" 2>/dev/null; done; cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor",
+            revertLabel = "Schedutil",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.ADVANCED,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("cpu", "governor", "root", "gaming")
+        ),
+        OptimizationTool(
+            id = "sys_05",
+            title = "CPU Governor: Schedutil (Balanced)",
+            description = "Restores modern EAS schedutil governor across all CPU clusters.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "for g in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do echo schedutil > \"\$g\" 2>/dev/null; done; cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("cpu", "governor", "schedutil")
+        ),
+        OptimizationTool(
+            id = "sys_06",
+            title = "CPU Governor: Powersave",
+            description = "Pins CPU policies to lowest frequency for emergency battery preservation.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "for g in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do echo powersave > \"\$g\" 2>/dev/null; done; cat /sys/devices/system/cpu/cpufreq/policy*/scaling_governor",
+            revertCommand = "for g in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do echo schedutil > \"\$g\" 2>/dev/null; done",
+            revertLabel = "Schedutil",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.ADVANCED,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("cpu", "powersave", "root")
+        ),
+        OptimizationTool(
+            id = "sys_07",
+            title = "Tune VM Dirty Ratio (Storage Write)",
+            description = "Optimizes kernel dirty_ratio=15 and dirty_background_ratio=5 to reduce I/O stutter spikes.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "echo 15 > /proc/sys/vm/dirty_ratio && echo 5 > /proc/sys/vm/dirty_background_ratio && echo 'VM dirty ratios tuned.'",
+            revertCommand = "echo 20 > /proc/sys/vm/dirty_ratio && echo 10 > /proc/sys/vm/dirty_background_ratio && echo 'VM dirty ratios reset.'",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.ADVANCED,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("vm", "kernel", "io", "root")
+        ),
+        OptimizationTool(
+            id = "sys_08",
+            title = "Tune VFS Cache Pressure (60)",
+            description = "Balances inode/dentry cache retention for faster repeated file & app access.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "echo 60 > /proc/sys/vm/vfs_cache_pressure && echo \"vfs_cache_pressure: $(cat /proc/sys/vm/vfs_cache_pressure)\"",
+            revertCommand = "echo 100 > /proc/sys/vm/vfs_cache_pressure",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.ADVANCED,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("vfs", "kernel", "root")
+        ),
+        OptimizationTool(
+            id = "sys_09",
+            title = "Increase UFS Read-Ahead to 256 KB",
+            description = "Raises block device read-ahead buffer for smoother app/game asset streaming.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "for q in /sys/block/sd*/queue/read_ahead_kb; do echo 256 > \"\$q\" 2>/dev/null; done; head -n 5 /sys/block/sd*/queue/read_ahead_kb 2>/dev/null",
+            revertCommand = "for q in /sys/block/sd*/queue/read_ahead_kb; do echo 128 > \"\$q\" 2>/dev/null; done",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.ADVANCED,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("io", "ufs", "storage", "root")
+        ),
+        OptimizationTool(
+            id = "sys_10",
+            title = "Restart One UI SystemUI",
+            description = "Cleanly restarts com.android.systemui to clear visual glitches or stuck status bar memory.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "pkill -f com.android.systemui && echo 'SystemUI restarted.'",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("systemui", "restart", "root")
+        ),
+        OptimizationTool(
+            id = "sys_11",
+            title = "Inspect CPU Frequencies & Cores",
+            description = "Displays live scaling frequencies and governors across all CPU clusters.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "for d in /sys/devices/system/cpu/cpufreq/policy*; do echo \"[\$(basename \$d)] cur:\$(cat \$d/scaling_cur_freq 2>/dev/null) max:\$(cat \$d/cpuinfo_max_freq 2>/dev/null) gov:\$(cat \$d/scaling_governor 2>/dev/null)\"; done",
+            accessLevel = AccessLevel.INFO,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("cpu", "freq", "inspect")
+        ),
+        OptimizationTool(
+            id = "sys_12",
+            title = "Inspect Kernel, SELinux & Uptime",
+            description = "Reads kernel version, SELinux enforcement mode, uptime, and load average.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "uname -a; echo \"SELinux: $(getenforce 2>/dev/null || echo unknown)\"; uptime",
+            accessLevel = AccessLevel.INFO,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("kernel", "selinux", "uptime")
+        ),
+        OptimizationTool(
+            id = "sys_13",
+            title = "Inspect Current UID & Shell Identity",
+            description = "Verifies whether commands run as root (uid=0) or ADB shell (uid=2000) via Shizuku/libsu.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "id && whoami",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("id", "shizuku", "root", "verify")
+        ),
+        OptimizationTool(
+            id = "sys_14",
+            title = "Generate Full Galaxy Health Dump",
+            description = "Runs a consolidated hardware, One UI, RAM, storage, battery, and thermal report.",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "echo '=== DEVICE ==='; getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.oneui; echo '=== MEMORY ==='; grep -E 'MemTotal|MemAvailable|SwapTotal|SwapFree' /proc/meminfo; echo '=== STORAGE ==='; df -h /data; echo '=== UPTIME ==='; uptime",
+            accessLevel = AccessLevel.INFO,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("report", "health", "diagnostics")
+        ),
+
+        // ============================================================
+        // 9. GRAPHICS & RENDERER ADDITIONS (6 tools -> 126 total)
+        // ============================================================
+        OptimizationTool(
+            id = "ren_01",
+            title = "Switch Renderer to Vulkan (SkiaVK)",
+            description = "Sets debug.hwui.renderer to skiavk for smoother One UI animations & GPU efficiency on Vulkan-capable Galaxy phones.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "setprop debug.hwui.renderer skiavk && echo \"HWUI renderer: $(getprop debug.hwui.renderer)\"",
+            revertCommand = "setprop debug.hwui.renderer \"\" && echo 'HWUI renderer reset to system default.'",
+            revertLabel = "Default",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("renderer", "vulkan", "skiavk", "gpu", "fps")
+        ),
+        OptimizationTool(
+            id = "ren_02",
+            title = "Switch Renderer to OpenGL (SkiaGL)",
+            description = "Sets debug.hwui.renderer to skiagl for maximum app compatibility and stable frame rendering.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "setprop debug.hwui.renderer skiagl && echo \"HWUI renderer: $(getprop debug.hwui.renderer)\"",
+            revertCommand = "setprop debug.hwui.renderer \"\" && echo 'HWUI renderer reset to system default.'",
+            revertLabel = "Default",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("renderer", "opengl", "skiagl", "gpu")
+        ),
+        OptimizationTool(
+            id = "ren_03",
+            title = "Switch Renderer to Legacy OpenGL",
+            description = "Forces debug.hwui.renderer=opengl for older Android apps that glitch under Skia paths.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "setprop debug.hwui.renderer opengl && echo \"HWUI renderer: $(getprop debug.hwui.renderer)\"",
+            revertCommand = "setprop debug.hwui.renderer \"\" && echo 'HWUI renderer reset to system default.'",
+            revertLabel = "Default",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.MODERATE,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("renderer", "opengl", "legacy", "gpu")
+        ),
+        OptimizationTool(
+            id = "ren_04",
+            title = "Reset HWUI Renderer to Default",
+            description = "Clears any debug.hwui.renderer override and restores Samsung One UI factory graphics pipeline.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "setprop debug.hwui.renderer \"\" && setprop debug.renderengine.backend \"\" && echo 'Graphics renderer overrides cleared.'",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.ONE_SHOT,
+            tags = listOf("renderer", "reset", "default", "gpu")
+        ),
+        OptimizationTool(
+            id = "ren_05",
+            title = "RenderEngine: Threaded SkiaVK",
+            description = "Switches SurfaceFlinger RenderEngine backend to skiavkthreaded for lower compositor latency (Root recommended).",
+            category = ToolCategory.KERNEL_SYSTEM,
+            command = "setprop debug.renderengine.backend skiavkthreaded && echo \"RenderEngine: $(getprop debug.renderengine.backend)\"",
+            revertCommand = "setprop debug.renderengine.backend \"\" && echo 'RenderEngine override cleared.'",
+            revertLabel = "Reset",
+            accessLevel = AccessLevel.ROOT_ONLY,
+            riskLevel = RiskLevel.ADVANCED,
+            actionType = ActionType.TOGGLE,
+            tags = listOf("renderer", "renderengine", "vulkan", "surfaceflinger", "root")
+        ),
+        OptimizationTool(
+            id = "ren_06",
+            title = "Inspect Active Renderer & GPU Pipeline",
+            description = "Displays current HWUI renderer, RenderEngine backend, EGL/Vulkan driver props, and SurfaceFlinger info.",
+            category = ToolCategory.DISPLAY_AUDIO,
+            command = "echo \"hwui.renderer: $(getprop debug.hwui.renderer)\"; echo \"renderengine: $(getprop debug.renderengine.backend)\"; echo \"ro.hardware.egl: $(getprop ro.hardware.egl)\"; echo \"ro.hardware.vulkan: $(getprop ro.hardware.vulkan)\"; dumpsys SurfaceFlinger 2>/dev/null | grep -iE 'GLES|Vulkan|RenderEngine' | head -n 10",
+            accessLevel = AccessLevel.BOTH,
+            riskLevel = RiskLevel.SAFE,
+            actionType = ActionType.INSPECT,
+            tags = listOf("renderer", "gpu", "vulkan", "opengl", "inspect")
+        )
+    )
+
+    val quickBoostTools: List<OptimizationTool>
+        get() = allTools.filter { it.quickBoostEligible }
+
+    fun countByCategory(category: ToolCategory): Int = allTools.count { it.category == category }
+}

@@ -1,0 +1,5 @@
+-keep class com.galaxypulse.optimizer.IShellService { *; }
+-keep class com.galaxypulse.optimizer.IShellService$Stub { *; }
+-keep class com.galaxypulse.optimizer.data.privilege.ShellUserService { *; }
+-keep class rikka.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }
