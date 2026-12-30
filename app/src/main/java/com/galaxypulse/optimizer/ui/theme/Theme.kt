@@ -1,7 +1,16 @@
 package com.galaxypulse.optimizer.ui.theme
 
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -19,17 +28,23 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.galaxypulse.optimizer.data.model.AccentPreset
 import com.galaxypulse.optimizer.data.model.ThemeMode
 import com.galaxypulse.optimizer.data.model.ThemeStyle
+import kotlin.math.roundToInt
 
 object PulseColors {
     val Sapphire = Color(0xFF3B82F6)
@@ -69,7 +84,10 @@ fun pulseCardColors(): CardColors {
 }
 
 @Composable
-fun pulseCardBorder(highlighted: Boolean = false, highlightColor: Color = MaterialTheme.colorScheme.primary): BorderStroke {
+fun pulseCardBorder(
+    highlighted: Boolean = false,
+    highlightColor: Color = MaterialTheme.colorScheme.primary
+): BorderStroke {
     val style = LocalPulseSurface.current
     return if (highlighted) {
         BorderStroke(1.1.dp, highlightColor.copy(alpha = if (style.isGlass) 0.78f else 0.55f))
@@ -86,6 +104,7 @@ fun GalaxyPulseTheme(
     style: ThemeStyle = ThemeStyle.MATERIAL_3,
     accent: AccentPreset = AccentPreset.SAPPHIRE,
     glassOpacity: Float = 0.42f,
+    glassWallpaperUri: String? = null,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -190,7 +209,7 @@ fun GalaxyPulseTheme(
             darkColorScheme(
                 primary = accentColor,
                 onPrimary = Color.White,
-                primaryContainer = accentColor.copy(alpha = 0.30f),
+                primaryContainer = accentColor.copy(alpha = 0.32f),
                 onPrimaryContainer = Color.White,
                 secondary = PulseColors.CyanGlow,
                 onSecondary = Color(0xFF00232C),
@@ -222,7 +241,6 @@ fun GalaxyPulseTheme(
             )
         }
         else -> if (isDark) {
-            // MATERIAL_3 dark
             darkColorScheme(
                 primary = accentColor,
                 onPrimary = Color.White,
@@ -243,7 +261,6 @@ fun GalaxyPulseTheme(
                 error = PulseColors.Coral
             )
         } else {
-            // MATERIAL_3 light
             lightColorScheme(
                 primary = accentColor,
                 onPrimary = Color.White,
@@ -271,12 +288,12 @@ fun GalaxyPulseTheme(
         isGlass = isGlass,
         cardColor = colorScheme.surface,
         cardBorder = if (isGlass) {
-            if (isDark) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.78f)
+            if (isDark) Color.White.copy(alpha = 0.24f) else Color.White.copy(alpha = 0.80f)
         } else {
             colorScheme.outline.copy(alpha = 0.45f)
         },
         navBarColor = if (isGlass) {
-            if (isDark) Color(0xFF0F172A).copy(alpha = 0.62f) else Color.White.copy(alpha = 0.72f)
+            if (isDark) Color(0xFF0D1529).copy(alpha = 0.68f) else Color.White.copy(alpha = 0.78f)
         } else {
             colorScheme.surface
         },
@@ -288,7 +305,11 @@ fun GalaxyPulseTheme(
         MaterialTheme(colorScheme = colorScheme) {
             if (isGlass) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    FrostedGlassBackdrop(isDark = isDark, accent = accentColor)
+                    FrostedGlassBackdrop(
+                        isDark = isDark,
+                        accent = accentColor,
+                        wallpaperUri = glassWallpaperUri
+                    )
                     content()
                 }
             } else {
@@ -299,66 +320,101 @@ fun GalaxyPulseTheme(
 }
 
 @Composable
-private fun FrostedGlassBackdrop(isDark: Boolean, accent: Color) {
-    val bgBrush = if (isDark) {
-        Brush.linearGradient(
-            colors = listOf(
-                Color(0xFF050B1C),
-                Color(0xFF0C1E3C),
-                Color(0xFF1A1038)
-            )
-        )
-    } else {
-        Brush.linearGradient(
-            colors = listOf(
-                Color(0xFFE0ECFF),
-                Color(0xFFDFF7FA),
-                Color(0xFFEDE9FE)
-            )
-        )
+private fun FrostedGlassBackdrop(
+    isDark: Boolean,
+    accent: Color,
+    wallpaperUri: String?
+) {
+    val context = LocalContext.current
+    val customBitmap = remember(wallpaperUri) {
+        if (wallpaperUri.isNullOrBlank()) null
+        else runCatching {
+            val uri = Uri.parse(wallpaperUri)
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+                BitmapFactory.decodeStream(stream, null, opts)?.asImageBitmap()
+            }
+        }.getOrNull()
     }
 
     val blurModifier = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        Modifier.blur(95.dp)
+        Modifier.blur(if (customBitmap != null) 28.dp else 92.dp)
     } else {
         Modifier
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(bgBrush)
-    ) {
-        // Ambient glowing orbs softened behind frosted cards
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(blurModifier)
-        ) {
+    val bgBrush = if (isDark) {
+        Brush.linearGradient(
+            colors = listOf(Color(0xFF040919), Color(0xFF0C1E3C), Color(0xFF1A1038))
+        )
+    } else {
+        Brush.linearGradient(
+            colors = listOf(Color(0xFFDDEBFF), Color(0xFFDDF7FA), Color(0xFFECE7FE))
+        )
+    }
+
+    // Subtle slow drift animation for glowing orbs
+    val infinite = rememberInfiniteTransition(label = "glass_orbs")
+    val driftX by infinite.animateFloat(
+        initialValue = -24f,
+        targetValue = 36f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 9000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "driftX"
+    )
+    val driftY by infinite.animateFloat(
+        initialValue = -20f,
+        targetValue = 32f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 11000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "driftY"
+    )
+
+    Box(modifier = Modifier.fillMaxSize().background(bgBrush)) {
+        if (customBitmap != null) {
+            Image(
+                bitmap = customBitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().then(blurModifier)
+            )
+            // Scrim for text readability over custom photo
             Box(
                 modifier = Modifier
-                    .size(280.dp)
-                    .align(Alignment.TopStart)
-                    .offset(x = (-70).dp, y = (-40).dp)
-                    .clip(CircleShape)
-                    .background(accent.copy(alpha = if (isDark) 0.55f else 0.45f))
+                    .fillMaxSize()
+                    .background(if (isDark) Color.Black.copy(alpha = 0.42f) else Color.White.copy(alpha = 0.30f))
             )
-            Box(
-                modifier = Modifier
-                    .size(260.dp)
-                    .align(Alignment.CenterEnd)
-                    .offset(x = 80.dp, y = (-60).dp)
-                    .clip(CircleShape)
-                    .background(PulseColors.CyanGlow.copy(alpha = if (isDark) 0.36f else 0.38f))
-            )
-            Box(
-                modifier = Modifier
-                    .size(300.dp)
-                    .align(Alignment.BottomStart)
-                    .offset(x = (-60).dp, y = 90.dp)
-                    .clip(CircleShape)
-                    .background(PulseColors.Violet.copy(alpha = if (isDark) 0.48f else 0.36f))
-            )
+        } else {
+            Box(modifier = Modifier.fillMaxSize().then(blurModifier)) {
+                Box(
+                    modifier = Modifier
+                        .size(290.dp)
+                        .align(Alignment.TopStart)
+                        .offset { IntOffset((-70 + driftX).roundToInt(), (-40 + driftY).roundToInt()) }
+                        .clip(CircleShape)
+                        .background(accent.copy(alpha = if (isDark) 0.56f else 0.46f))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(260.dp)
+                        .align(Alignment.CenterEnd)
+                        .offset { IntOffset((70 - driftX).roundToInt(), (-60 + driftY * 0.7f).roundToInt()) }
+                        .clip(CircleShape)
+                        .background(PulseColors.CyanGlow.copy(alpha = if (isDark) 0.38f else 0.40f))
+                )
+                Box(
+                    modifier = Modifier
+                        .size(310.dp)
+                        .align(Alignment.BottomStart)
+                        .offset { IntOffset((-55 + driftY * 0.8f).roundToInt(), (85 - driftX * 0.6f).roundToInt()) }
+                        .clip(CircleShape)
+                        .background(PulseColors.Violet.copy(alpha = if (isDark) 0.50f else 0.38f))
+                )
+            }
         }
     }
 }
